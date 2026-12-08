@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: stg_nba__games
+    description: One row per NBA game with game-level attributes parsed from the raw ESPN JSON.
+    columns:
+      - name: game_id
+        description: ESPN event id
+        data_tests: [unique, not_null]
+      - name: game_date
+        description: US Eastern game date
+        data_tests: [not_null]
+      - name: start_time_utc
+        description: Tip-off time in UTC
+      - name: season_year
+        description: ESPN season year (the 2026-27 season is 2027)
+      - name: season_type_id
+        description: 1 = preseason, 2 = regular season, 3 = postseason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: is_completed
+        description: True once the game is final
+
+  - name: stg_nba__team_games
+    description: One row per team per game, with flattened box-score stats and the team's top scorer.
+    columns:
+      - name: game_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_nba__games')
+                field: game_id
+      - name: team_id
+        data_tests: [not_null]
+      - name: home_away
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['home', 'away']
+      - name: points
+        description: Final (or current, if in progress) points scored

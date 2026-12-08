@@ -1,0 +1,24 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# dbt
+nba_dbt/target/
+nba_dbt/dbt_packages/
+nba_dbt/logs/
+logs/
+
+# airflow
+airflow_home/
+*.db
+
+# keys (never commit)
+*.p8
+*.pem
+rsa_key*
+
+# dbt anonymous usage id
+.user.yml

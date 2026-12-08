@@ -1,0 +1,32 @@
+# Password-free Snowflake auth. Credentials come from environment variables
+# (see ../.env.example), so this file is safe to commit.
+# Default target uses key-pair auth. To use a programmatic access token instead,
+# set DBT_TARGET=pat in .env.
+# dbt reads these env vars from your shell, so load .env first (in every new terminal).
+# Run dbt from this folder with:
+#   set -a && source ../.env && set +a
+#   uv run dbt build --profiles-dir .
+nba_dbt:
+  target: "{{ env_var('DBT_TARGET', 'keypair') }}"
+  outputs:
+    keypair:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH', '') }}"
+      private_key_passphrase: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PASSPHRASE', '') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', '') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+      schema: "{{ env_var('SNOWFLAKE_ANALYTICS_SCHEMA', 'ANALYTICS') }}"
+      threads: 4
+    pat:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PAT', '') }}"   # PAT is accepted in place of a password
+      role: "{{ env_var('SNOWFLAKE_ROLE', '') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+      schema: "{{ env_var('SNOWFLAKE_ANALYTICS_SCHEMA', 'ANALYTICS') }}"
+      threads: 4

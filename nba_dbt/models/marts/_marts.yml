@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: fct_team_games
+    description: >
+      Completed regular-season and playoff games at team-game grain, with opponent score,
+      win flag and running season totals (game number, cumulative wins, cumulative point diff).
+    columns:
+      - name: game_id
+        data_tests: [not_null]
+      - name: team_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_teams')
+                field: team_id
+      - name: points_for
+        data_tests: [not_null]
+      - name: points_against
+        data_tests: [not_null]
+      - name: is_win
+        description: 1 if the team won, else 0
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+
+  - name: dim_teams
+    description: One row per NBA team with its latest name and logo.
+    columns:
+      - name: team_id
+        data_tests: [unique, not_null]
+      - name: team_abbr
+        data_tests: [not_null]
+
+  - name: team_season_summary
+    description: Regular-season standings per team, including home/away splits, last-10 and current streak.
+    columns:
+      - name: team_id
+        data_tests: [not_null]
+      - name: win_pct
+        description: Wins divided by games played
+      - name: current_streak
+        description: e.g. W3 or L1
